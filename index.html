@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <div class="max-w-4xl mx-auto p-6">
+        <h1 class="text-4xl font-bold text-center text-blue-600 mb-8">
+            Notes App
+        </h1>
+
+        <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+            <textarea
+                id="noteInput"
+                placeholder="Write your note here..."
+                class="w-full border rounded-lg p-3 h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            ></textarea>
+
+            <button
+                onclick="addNote()"
+                class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+            >
+                Add Note
+            </button>
+        </div>
+
+        <div id="notesContainer" class="grid md:grid-cols-2 gap-4"></div>
+    </div>
+
+    <script>
+        let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+        function saveNotes() {
+            localStorage.setItem("notes", JSON.stringify(notes));
+        }
+
+        function renderNotes() {
+            const container = document.getElementById("notesContainer");
+
+            if (notes.length === 0) {
+                container.innerHTML =
+                    '<p class="text-center text-gray-500 col-span-full">No notes available.</p>';
+                return;
+            }
+
+            container.innerHTML = notes
+                .map(
+                    (note, index) => `
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <p class="text-gray-700 whitespace-pre-wrap">${note}</p>
+                        <button
+                            onclick="deleteNote(${index})"
+                            class="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                `
+                )
+                .join("");
+        }
+
+        function addNote() {
+            const input = document.getElementById("noteInput");
+            const text = input.value.trim();
+
+            if (text === "") {
+                alert("Please enter a note!");
+                return;
+            }
+
+            notes.unshift(text);
+            saveNotes();
+            renderNotes();
+
+            input.value = "";
+        }
+
+        function deleteNote(index) {
+            notes.splice(index, 1);
+            saveNotes();
+            renderNotes();
+        }
+
+        renderNotes();
+    </script>
+
+</body>
+</html>
